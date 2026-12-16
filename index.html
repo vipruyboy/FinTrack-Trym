@@ -3162,7 +3162,11 @@
                     if (catFilter === 'WALLET_TRANSFER' && !isWalletTransferTx(tx)) return false;
                     else if (catFilter === 'DEBT_ALL' && tx.type !== 'debt') return false;
                     else if (catFilter === 'JAR_TRANSFER' && tx.type !== 'jar_deposit' && tx.type !== 'jar_withdraw') return false;
-                    else if (!['WALLET_TRANSFER', 'DEBT_ALL', 'JAR_TRANSFER'].includes(catFilter) && tx.categoryId !== catFilter) return false;
+                    else if (!['WALLET_TRANSFER', 'DEBT_ALL', 'JAR_TRANSFER'].includes(catFilter)) {
+                        const childIds = state.categories.filter(c => c.parentId === catFilter).map(c => c.id);
+                        const validIds = [catFilter, ...childIds];
+                        if (!validIds.includes(tx.categoryId)) return false;
+                    }
                 }
                 if (query) {
                     const meta = getTransactionDisplayMeta(tx);
@@ -3239,7 +3243,7 @@
                 return {
                     icon: jar.icon || '🏦',
                     title: isDep ? `Nạp vào ${jar.name}` : `Rút từ ${jar.name}`,
-                    groupLabel: isDrip ? 'Điểm danh tiết kiệm ngày' : 'Tích sản mục tiêu',
+                    groupLabel: isDrip ? 'Quỹ Nhỏ Giọt (Điểm danh ngày)' : 'Tích sản mục tiêu',
                     amountColor: 'text-indigo-600',
                     sign: isDep ? '→' : '←',
                     badgeText: isDep ? 'Nạp quỹ' : 'Rút quỹ',
@@ -3280,22 +3284,30 @@
         function buildTransactionRowHTML(tx) {
             const meta = getTransactionDisplayMeta(tx);
             const isTrf = isWalletTransferTx(tx);
-            const walletLabel = isTrf ? meta.title : getWalletById(resolveWalletIdForTx(tx)).name;
+            const walletLabel = isTrf ? meta.title : (tx.toJarId ? (state.jars.find(j => j.id === tx.toJarId)?.name || tx.wallet) : getWalletById(resolveWalletIdForTx(tx)).name);
             const mainTitle = tx.note ? tx.note : meta.title;
-            const impulseBadge = (tx.type === 'expense' && tx.quality === 'impulse')
-                ? `<span class="inline-block ml-1.5 px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-bold">⚡ Bốc đồng</span>`
-                : '';
-            const workHrsBadge = (tx.type === 'expense' && state.hourlyWage > 0 && Number(tx.amount) > 0)
-                ? ` • ${(Number(tx.amount) / state.hourlyWage).toFixed(1).replace('.', ',')}h công`
-                : '';
-            const subLine = (tx.note ? `${meta.title} • ${walletLabel}` : walletLabel) + workHrsBadge;
+            const subLine = tx.note ? `${meta.title} • ${walletLabel}` : walletLabel;
+
+            let extraBadges = '';
+            if (tx.type === 'expense') {
+                if (tx.quality === 'impulse') {
+                    extraBadges += `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800">⚡ Bốc đồng</span>`;
+                }
+                if (state.hourlyWage > 0 && Number(tx.amount) > 0) {
+                    const hrs = (Number(tx.amount) / state.hourlyWage).toFixed(1).replace('.', ',');
+                    extraBadges += `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700">⏱ ${hrs}h công</span>`;
+                }
+            }
 
             return `
                 <div onclick="openDetailModal('${tx.id}')" class="p-3 rounded-2xl bg-white border border-slate-100 hover:border-slate-300 flex items-center justify-between gap-3 cursor-pointer transition">
                     <div class="flex items-center gap-3 min-w-0">
                         <div class="w-10 h-10 rounded-xl ${isTrf ? 'bg-purple-50 text-purple-600 font-bold' : 'bg-slate-50'} border border-slate-100 flex items-center justify-center text-lg shrink-0">${meta.icon}</div>
                         <div class="min-w-0">
-                            <div class="font-bold text-xs sm:text-sm text-slate-900 truncate">${mainTitle}${impulseBadge}</div>
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="font-bold text-xs sm:text-sm text-slate-900 truncate">${mainTitle}</span>
+                                ${extraBadges}
+                            </div>
                             <div class="text-[11px] text-slate-500 truncate mt-0.5">${subLine} • ${formatDateVN(tx.date)}</div>
                         </div>
                     </div>
@@ -3318,17 +3330,23 @@
             badge.textContent = meta.badgeText;
             badge.className = `text-[10px] font-bold px-2 py-0.5 rounded-full ${meta.badgeCls}`;
             document.getElementById('detail-title').textContent = meta.title;
-            const qualityText = tx.type === 'expense'
-                ? (tx.quality === 'impulse' ? ' • ⚡ Tiêu bốc đồng' : ' • ⭐ Đáng tiền')
-                : '';
-            document.getElementById('detail-group').textContent = `Phân nhóm: ${meta.groupLabel}${qualityText}`;
+
+            let groupText = `Phân nhóm: ${meta.groupLabel}`;
+            if (tx.type === 'expense') {
+                groupText += tx.quality === 'impulse' ? ' • ⚡ Tiêu bốc đồng' : ' • ⭐ Đáng tiền';
+                if (state.hourlyWage > 0 && Number(tx.amount) > 0) {
+                    const hrs = (Number(tx.amount) / state.hourlyWage).toFixed(1).replace('.', ',');
+                    groupText += ` (${hrs} giờ công)`;
+                }
+            }
+            document.getElementById('detail-group').textContent = groupText;
 
             const amtEl = document.getElementById('detail-amount');
             amtEl.textContent = `${meta.sign}${formatVND(tx.amount)}`;
             amtEl.className = `text-lg font-heading font-extrabold ${meta.amountColor}`;
 
             document.getElementById('detail-date').textContent = formatDateVN(tx.date, true);
-            document.getElementById('detail-wallet').textContent = isWalletTransferTx(tx) ? meta.title : getWalletById(resolveWalletIdForTx(tx)).name;
+            document.getElementById('detail-wallet').textContent = isWalletTransferTx(tx) ? meta.title : (tx.toJarId ? (state.jars.find(j => j.id === tx.toJarId)?.name || tx.wallet) : getWalletById(resolveWalletIdForTx(tx)).name);
             document.getElementById('detail-note').textContent = tx.note ? tx.note : '(Không có ghi chú thêm)';
 
             document.getElementById('detail-delete-btn').onclick = () => deleteTransaction(tx.id);
@@ -3351,15 +3369,20 @@
             let jarsModified = false;
 
             if (tx.type === 'jar_deposit' || tx.type === 'jar_withdraw') {
-                const jar = state.jars.find(j => j.id === tx.jarId);
-                if (jar) {
-                    jar.current = Math.max(0, (Number(jar.current) || 0) + (tx.type === 'jar_deposit' ? -Number(tx.amount) : Number(tx.amount)));
-                    jarsModified = true;
-                }
-                if (tx.type === 'jar_withdraw' && tx.jarId === DRIP_JAR_ID) {
-                    const targetJar = state.jars.find(j => j.id === tx.toJarId || (tx.note && String(tx.note).includes(`Chuyển từ Quỹ Nhỏ Giọt sang ${j.name}`)));
-                    if (targetJar) {
-                        targetJar.current = Math.max(0, (Number(targetJar.current) || 0) - Number(tx.amount));
+                if (tx.jarId === DRIP_JAR_ID && tx.type === 'jar_withdraw') {
+                    let destJar = tx.toJarId ? state.jars.find(j => j.id === tx.toJarId) : null;
+                    if (!destJar && tx.note) {
+                        const m = String(tx.note).match(/Chuyển từ Quỹ Nhỏ Giọt sang (.+)$/);
+                        if (m) destJar = state.jars.find(j => j.name.trim() === m[1].trim());
+                    }
+                    if (destJar) {
+                        destJar.current = Math.max(0, (Number(destJar.current) || 0) - Number(tx.amount));
+                        jarsModified = true;
+                    }
+                } else {
+                    const jar = state.jars.find(j => j.id === tx.jarId);
+                    if (jar) {
+                        jar.current = Math.max(0, (Number(jar.current) || 0) + (tx.type === 'jar_deposit' ? -Number(tx.amount) : Number(tx.amount)));
                         jarsModified = true;
                     }
                 }
@@ -3377,32 +3400,6 @@
         }
 
         // ==================== MODAL THÊM / SỬA GIAO DỊCH ====================
-        function setTxQuality(q) {
-            state.currentTxQuality = q === 'impulse' ? 'impulse' : 'worth';
-            const worthBtn = document.getElementById('quality-btn-worth');
-            const impBtn = document.getElementById('quality-btn-impulse');
-            if (worthBtn && impBtn) {
-                worthBtn.className = state.currentTxQuality === 'worth'
-                    ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white transition'
-                    : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 transition';
-                impBtn.className = state.currentTxQuality === 'impulse'
-                    ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-white transition'
-                    : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 transition';
-            }
-        }
-
-        function updateWorkHoursHint() {
-            const hintEl = document.getElementById('tx-work-hours-hint');
-            if (!hintEl) return;
-            const amt = parseCurrencyInput(document.getElementById('tx-amount-display')?.value);
-            if (state.currentTxType === 'expense' && state.hourlyWage > 0 && amt > 0) {
-                const hrs = (amt / state.hourlyWage).toFixed(1).replace('.', ',');
-                hintEl.textContent = `≈ ${hrs} giờ công lao động`;
-            } else {
-                hintEl.textContent = '';
-            }
-        }
-
         function openAddModal(defaultType = 'expense') {
             document.getElementById('editing-tx-id').value = '';
             document.getElementById('tx-modal-title').textContent = 'Ghi chép Thu / Chi mới';
@@ -3411,9 +3408,9 @@
             document.getElementById('tx-note').value = '';
             document.getElementById('tx-person-name').value = '';
             setTxQuality('worth');
+            updateWorkHoursHint();
             populateWalletSelects();
             setTxType(defaultType);
-            updateWorkHoursHint();
             document.getElementById('tx-modal').classList.remove('hidden');
         }
 
@@ -3426,8 +3423,9 @@
             document.getElementById('tx-modal-title').textContent = 'Chỉnh sửa giao dịch';
             document.getElementById('tx-amount-display').value = Number(tx.amount).toLocaleString('vi-VN');
             document.getElementById('tx-date').value = normalizeDateStr(tx.date);
-            document.getElementById('tx-note').value = stripQualityTagFromNote(tx.note);
+            document.getElementById('tx-note').value = stripQualityTagFromNote(tx.note || '');
             setTxQuality(extractQualityFromNote(tx.note, tx.quality));
+            updateWorkHoursHint();
 
             if (isWalletTransferTx(tx)) {
                 setTxType('transfer');
@@ -3445,12 +3443,33 @@
                 document.getElementById('tx-wallet').value = resolveWalletIdForTx(tx);
             }
 
-            updateWorkHoursHint();
             document.getElementById('tx-modal').classList.remove('hidden');
         }
 
         function closeAddModal() {
             document.getElementById('tx-modal').classList.add('hidden');
+        }
+
+        function setTxQuality(q) {
+            state.currentTxQuality = q === 'impulse' ? 'impulse' : 'worth';
+            const worthBtn = document.getElementById('quality-btn-worth');
+            const impBtn = document.getElementById('quality-btn-impulse');
+            if (worthBtn && impBtn) {
+                worthBtn.className = `px-3 py-1.5 rounded-xl text-xs font-bold transition ${state.currentTxQuality === 'worth' ? 'bg-emerald-600 text-white' : 'bg-white text-slate-600 border border-slate-200'}`;
+                impBtn.className = `px-3 py-1.5 rounded-xl text-xs font-bold transition ${state.currentTxQuality === 'impulse' ? 'bg-amber-500 text-white' : 'bg-white text-slate-600 border border-slate-200'}`;
+            }
+        }
+
+        function updateWorkHoursHint() {
+            const hintEl = document.getElementById('tx-work-hours-hint');
+            if (!hintEl) return;
+            const amt = parseCurrencyInput(document.getElementById('tx-amount-display')?.value);
+            if (state.currentTxType === 'expense' && state.hourlyWage > 0 && amt > 0) {
+                const hrs = (amt / state.hourlyWage).toFixed(1).replace('.', ',');
+                hintEl.textContent = `≈ ${hrs} giờ công`;
+            } else {
+                hintEl.textContent = '';
+            }
         }
 
         function setTxType(type) {
@@ -3466,8 +3485,8 @@
                 }
             });
 
-            document.getElementById('tx-quality-section').classList.toggle('hidden', type !== 'expense');
             document.getElementById('tx-category-section').classList.toggle('hidden', type !== 'expense' && type !== 'income');
+            document.getElementById('tx-quality-section').classList.toggle('hidden', type !== 'expense');
             document.getElementById('tx-transfer-section').classList.toggle('hidden', type !== 'transfer');
             document.getElementById('tx-debt-section').classList.toggle('hidden', type !== 'debt');
             document.getElementById('tx-single-wallet-wrap').classList.toggle('hidden', type === 'transfer');
@@ -3588,6 +3607,7 @@
             renderCategorySelector();
         }
 
+        // ==================== CHỌN ICON CÓ SẴN + TỰ NHẬP EMOJI BẤT KỲ ====================
         function renderIconPickerGrid(containerId, hiddenInputId, selectedIcon, customTextInputId = '') {
             const box = document.getElementById(containerId);
             const input = document.getElementById(hiddenInputId);
@@ -3781,17 +3801,17 @@
 
             const sheetTxPayload = {
                 ...txObj,
-                note: encodeNoteWithQuality(txObj.note, txObj.quality)
+                note: txObj.type === 'expense' ? encodeNoteWithQuality(txObj.note, txObj.quality) : txObj.note
             };
 
             if (editingId) {
                 const idx = state.transactions.findIndex(t => t.id === editingId);
                 if (idx !== -1) state.transactions[idx] = { ...state.transactions[idx], ...txObj };
-                showToast('Đã cập nhật giao dịch & đồng bộ Sheet!');
+                showToast('Đã cập nhật giao dịch!');
                 syncToGoogleSheets('UPDATE_TRANSACTION', { transaction: sheetTxPayload });
             } else {
                 state.transactions.unshift(txObj);
-                showToast('Đã lưu giao dịch mới & đồng bộ Sheet!');
+                showToast('Đã lưu giao dịch mới!');
                 syncToGoogleSheets('ADD_TRANSACTION', { transaction: sheetTxPayload });
             }
 
@@ -3825,9 +3845,16 @@
             html += `<option value="WALLET_TRANSFER">⇄ Chuyển tiền giữa ví</option>`;
             html += `<option value="JAR_TRANSFER">🏦 Nạp / Rút Hũ & Quỹ nhỏ giọt</option>`;
             html += `<option value="DEBT_ALL">🤝 Vay / Cho vay</option>`;
-            state.categories.forEach(c => {
-                html += `<option value="${c.id}">${c.icon} ${c.name}</option>`;
+
+            const parents = state.categories.filter(c => !c.parentId || !state.categories.some(p => p.id === c.parentId));
+            parents.forEach(p => {
+                const children = state.categories.filter(c => c.parentId === p.id);
+                html += `<option value="${p.id}">${p.icon} ${p.name}${children.length > 0 ? ' (Tất cả mục con)' : ''}</option>`;
+                children.forEach(ch => {
+                    html += `<option value="${ch.id}">   ↳ ${ch.icon} ${ch.name}</option>`;
+                });
             });
+
             el.innerHTML = html;
             if (prev) el.value = prev;
         }
