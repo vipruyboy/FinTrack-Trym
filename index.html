@@ -155,17 +155,17 @@
 
     <!-- ==================== MAIN CONTAINER ==================== -->
     <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-5 space-y-6">
-                <!-- Chất lượng khoản chi & Nhật ký bài học cuối tháng -->
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                    <div class="soft-card p-5 sm:p-6 space-y-4">
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <h3 class="font-heading font-bold text-base text-slate-900">Đánh giá Chất lượng Chi tiêu</h3>
-                                <p class="text-xs text-slate-500 mt-0.5">Tách bạch khoản thiết yếu và khoản linh hoạt</p>
-                            </div>
-                            <span id="monthly-work-hours-summary" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">Chưa cài lương/giờ</span>
-                        </div>
-                        <div id="quality-spending-summary" class="space-y-2.5"></div>
+
+        <!-- ==================== TAB 1: TỔNG QUAN & VÍ ==================== -->
+        <section id="tab-overview" class="tab-content space-y-5">
+            <!-- 3 Thẻ Tổng Quan Hàng Đầu -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- Card 1: Tổng tiền các ví -->
+                <div class="bg-slate-900 text-white rounded-3xl p-5 sm:p-6 shadow-md relative overflow-hidden flex flex-col justify-between">
+                    <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-emerald-500/15 blur-2xl pointer-events-none"></div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-medium text-slate-300">Tổng Tiền Các Ví (Khả dụng)</span>
+                        <span class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-emerald-400">💳</span>
                     </div>
                     <div class="my-3">
                         <div id="kpi-total-wallets" class="text-2xl sm:text-3xl font-heading font-extrabold tracking-tight">0 ₫</div>
@@ -309,72 +309,100 @@
                     <div id="recent-transactions-list" class="space-y-2.5"></div>
                 </div>
             </div>
+
+            <!-- 2 Biểu đồ Donut riêng cho Thiết yếu & Linh hoạt -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <!-- Biểu đồ Thiết yếu -->
+                <div class="soft-card p-5 sm:p-6 flex flex-col justify-between border-emerald-200/70">
+                    <div>
+                        <div class="flex items-center justify-between gap-2">
+                            <h3 class="font-heading font-bold text-base sm:text-lg text-slate-900">🛡️ Chi tiêu Thiết yếu</h3>
+                            <span id="worth-pct-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">0% tổng chi</span>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-0.5 mb-4">Phân bổ các khoản cần thiết theo nhóm danh mục cha</p>
+                    </div>
+                    <div class="relative h-52 flex items-center justify-center">
+                        <canvas id="worthDonutChart"></canvas>
+                        <div id="worth-chart-center-label" class="hidden absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center px-6">
+                            <span class="text-[10px] font-semibold text-emerald-600 uppercase tracking-wider">Thiết yếu</span>
+                            <span id="worth-chart-center-amount" class="text-sm sm:text-base font-heading font-extrabold text-slate-900 mt-0.5">0 ₫</span>
+                        </div>
+                        <div id="worth-chart-empty-state" class="hidden text-center text-xs text-slate-400">Chưa có khoản chi thiết yếu tháng này</div>
+                    </div>
+                    <div id="worth-chart-legend-list" class="mt-4 space-y-2 max-h-56 overflow-y-auto pr-1"></div>
+                </div>
+
+                <!-- Biểu đồ Linh hoạt -->
+                <div class="soft-card p-5 sm:p-6 flex flex-col justify-between border-amber-200/70">
+                    <div>
+                        <div class="flex items-center justify-between gap-2">
+                            <h3 class="font-heading font-bold text-base sm:text-lg text-slate-900">🌊 Chi tiêu Linh hoạt</h3>
+                            <span id="impulse-pct-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">0% tổng chi</span>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-0.5 mb-4">Phân bổ các khoản linh hoạt theo nhóm danh mục cha</p>
+                    </div>
+                    <div class="relative h-52 flex items-center justify-center">
+                        <canvas id="impulseDonutChart"></canvas>
+                        <div id="impulse-chart-center-label" class="hidden absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center px-6">
+                            <span class="text-[10px] font-semibold text-amber-600 uppercase tracking-wider">Linh hoạt</span>
+                            <span id="impulse-chart-center-amount" class="text-sm sm:text-base font-heading font-extrabold text-slate-900 mt-0.5">0 ₫</span>
+                        </div>
+                        <div id="impulse-chart-empty-state" class="hidden text-center text-xs text-slate-400">Chưa có khoản chi linh hoạt tháng này</div>
+                    </div>
+                    <div id="impulse-chart-legend-list" class="mt-4 space-y-2 max-h-56 overflow-y-auto pr-1"></div>
+                </div>
+            </div>
         </section>
 
-        <!-- ==================== TAB 2: HŨ MỤC TIÊU & VAY NỢ ==================== -->
+        <!-- ==================== TAB 2: HŨ MỤC TIÊU, QUỸ NHỎ GIỌT & VAY NỢ ==================== -->
         <section id="tab-jars" class="tab-content hidden space-y-6">
-            <!-- QUỸ NHỎ GIỌT & BẢNG ĐIỂM DANH TIẾT KIỆM HẰNG NGÀY -->
-            <div class="soft-card p-5 sm:p-6 border-emerald-200/80 bg-gradient-to-br from-emerald-50/40 via-white to-teal-50/30 space-y-5">
-                <div class="flex flex-wrap items-start justify-between gap-3">
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <span class="text-xl">💧</span>
-                            <h3 class="font-heading font-bold text-lg text-slate-900">Quỹ Nhỏ Giọt — Điểm Danh Tiết Kiệm Ngày</h3>
+            <!-- Quỹ Nhỏ Giọt (Điểm danh hằng ngày) -->
+            <div class="soft-card p-5 sm:p-6 border-emerald-200/80 bg-gradient-to-br from-emerald-50/50 via-white to-teal-50/40 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center text-2xl shadow-sm shrink-0">💧</div>
+                        <div>
+                            <h3 class="font-heading font-bold text-base sm:text-lg text-slate-900">Quỹ Nhỏ Giọt (Điểm danh hằng ngày)</h3>
+                            <p id="drip-lifetime-stats" class="text-xs text-slate-500 mt-0.5">Tổng tích: 0đ • Đã rút: 0đ</p>
                         </div>
-                        <p class="text-xs text-slate-500 mt-0.5">Tích tiểu thành đại mỗi ngày • Kèm VietQR động & mở nhanh App Ngân hàng</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <button type="button" onclick="openDripBankConfigModal()" class="px-3 py-2 rounded-xl bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold transition flex items-center gap-1" title="Cài đặt tài khoản ngân hàng nhận quỹ">
-                            <span>🏦</span><span>TK nhận quỹ</span>
-                        </button>
-                        <button type="button" onclick="openJarHistoryModal('jar_drip_daily')" class="px-3 py-2 rounded-xl bg-white hover:bg-indigo-50 text-indigo-700 border border-slate-200 text-xs font-bold transition flex items-center gap-1">
-                            <span>📋</span><span>Lịch sử nạp/rút</span>
-                        </button>
-                        <button type="button" onclick="openDripCheckinModal()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition flex items-center gap-1.5">
-                            <span>✅</span><span>Điểm danh hôm nay</span>
-                        </button>
-                        <button type="button" onclick="openDripWithdrawModal()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
-                            Rút / Chuyển sang Hũ
-                        </button>
+                        <button type="button" onclick="openDripBankConfigModal()" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold transition">🏦 TK nhận quỹ</button>
+                        <button type="button" onclick="openJarHistoryModal('jar_drip_daily')" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition">📋 Lịch sử nạp/rút</button>
+                        <button type="button" onclick="openDripWithdrawModal()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">Rút / Chuyển quỹ</button>
+                        <button type="button" onclick="openDripCheckinModal()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition">✅ Điểm danh hôm nay</button>
                     </div>
                 </div>
 
-                <!-- 3 Thẻ số liệu Quỹ Nhỏ Giọt -->
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div class="p-4 rounded-2xl bg-white border border-emerald-200/80 shadow-2xs">
-                        <div class="text-[11px] font-semibold text-slate-500">Số dư Quỹ Nhỏ Giọt hiện có</div>
-                        <div id="drip-current-balance" class="text-xl sm:text-2xl font-heading font-extrabold text-emerald-600 mt-1">0 ₫</div>
-                        <div id="drip-lifetime-stats" class="text-[11px] text-slate-400 mt-1">Tổng tích: 0 ₫ • Đã rút: 0 ₫</div>
+                    <div class="p-3.5 rounded-2xl bg-white border border-emerald-100">
+                        <div class="text-[11px] font-semibold text-slate-500">Số dư Quỹ Nhỏ Giọt</div>
+                        <div id="drip-current-balance" class="text-xl font-heading font-extrabold text-emerald-600 mt-0.5">0 ₫</div>
                     </div>
-                    <div class="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs">
-                        <div class="text-[11px] font-semibold text-slate-500">Tích lũy trong tháng này</div>
-                        <div id="drip-month-added" class="text-xl sm:text-2xl font-heading font-extrabold text-slate-900 mt-1">0 ₫</div>
-                        <div id="drip-month-days" class="text-[11px] text-emerald-700 font-semibold mt-1">Đã điểm danh 0 ngày</div>
+                    <div class="p-3.5 rounded-2xl bg-white border border-emerald-100">
+                        <div class="text-[11px] font-semibold text-slate-500">Đã tích thêm tháng này</div>
+                        <div id="drip-month-added" class="text-xl font-heading font-extrabold text-teal-600 mt-0.5">+0 ₫</div>
+                        <div id="drip-month-days" class="text-[10px] text-slate-400 mt-0.5">Đã điểm danh 0 ngày trong tháng</div>
                     </div>
-                    <div class="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs">
-                        <div class="text-[11px] font-semibold text-slate-500">Chuỗi kỷ luật liên tiếp</div>
-                        <div id="drip-streak-count" class="text-xl sm:text-2xl font-heading font-extrabold text-amber-600 mt-1">0 ngày 🔥</div>
-                        <div class="text-[11px] text-slate-400 mt-1">Chỉ điểm danh đúng ngày hôm nay (không điểm danh bù)</div>
+                    <div class="p-3.5 rounded-2xl bg-white border border-emerald-100">
+                        <div class="text-[11px] font-semibold text-slate-500">Chuỗi điểm danh liên tiếp</div>
+                        <div id="drip-streak-count" class="text-xl font-heading font-extrabold text-amber-600 mt-0.5">0 ngày 🔥</div>
                     </div>
                 </div>
 
-                <!-- Bảng Lịch Điểm Danh Tháng (✅ kèm số tiền / ❌ bỏ lỡ) -->
-                <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 sm:p-4">
-                    <div class="flex items-center justify-between mb-2.5">
-                        <span id="drip-calendar-label" class="text-xs font-bold text-slate-800">Bảng điểm danh tháng</span>
-                        <div class="flex items-center gap-3 text-[11px] font-medium text-slate-500">
-                            <span>✅ Đã nộp</span>
-                            <span>❌ Chưa nộp</span>
-                        </div>
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span id="drip-calendar-label" class="text-xs font-bold text-slate-700">Bảng điểm danh Tháng</span>
+                        <span class="text-[10px] text-slate-500">Chỉ điểm danh trực tiếp trong ngày hôm nay (khóa ngày cũ)</span>
                     </div>
-                    <div class="grid grid-cols-7 gap-1 sm:gap-1.5 text-center text-[11px] font-bold text-slate-400 mb-1.5">
-                        <div>T2</div><div>T3</div><div>T4</div><div>T5</div><div>T6</div><div>T7</div><div class="text-rose-500">CN</div>
+                    <div class="grid grid-cols-7 gap-1 sm:gap-1.5 text-center text-[10px] font-bold text-slate-400 mb-1">
+                        <div>T2</div><div>T3</div><div>T4</div><div>T5</div><div>T6</div><div>T7</div><div class="text-rose-400">CN</div>
                     </div>
                     <div id="drip-calendar-grid" class="grid grid-cols-7 gap-1 sm:gap-1.5"></div>
                 </div>
             </div>
 
-            <!-- Các Hũ Mục Tiêu & Quỹ Tích Sản -->
+            <!-- Các Hũ Mục Tiêu -->
             <div class="soft-card p-5 sm:p-6">
                 <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
                     <div>
@@ -417,7 +445,7 @@
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                     <div>
                         <h3 class="font-heading font-bold text-base sm:text-lg text-slate-900">Báo cáo Thu - Chi theo Lịch tháng</h3>
-                        <p class="text-xs text-slate-500 mt-0.5">Chạm vào từng ô ngày trên lịch để xem chi tiết khoản tiêu, chuyển ví, nạp/rút hũ & nguồn tiền</p>
+                        <p class="text-xs text-slate-500 mt-0.5">Chạm vào từng ô ngày trên lịch để xem chi tiết khoản tiêu, nạp/rút hũ, chuyển ví & nguồn tiền</p>
                     </div>
                     <button type="button" onclick="openAddModal('expense')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">+ Ghi chép</button>
                 </div>
@@ -440,14 +468,13 @@
                 <div class="grid grid-cols-7 gap-1 sm:gap-2 text-center text-[11px] font-bold text-slate-500 mb-1.5">
                     <div>T2</div><div>T3</div><div>T4</div><div>T5</div><div>T6</div><div>T7</div><div class="text-rose-500">CN</div>
                 </div>
-
                 <div id="monthly-calendar-grid" class="grid grid-cols-7 gap-1 sm:gap-2"></div>
 
                 <div class="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
                     <div class="flex flex-wrap items-center gap-3 font-medium">
                         <span class="text-emerald-600">● Xanh lá: Thu</span>
                         <span class="text-rose-600">● Đỏ: Chi</span>
-                        <span class="text-indigo-600">● Chàm: Nạp/Rút Hũ</span>
+                        <span class="text-indigo-600">● 🏦 Xanh dương: Nạp/Rút Hũ</span>
                         <span class="text-purple-600">● Tím: Chuyển ví</span>
                     </div>
                     <a href="#ledger-list-anchor" class="font-bold text-indigo-600 hover:underline">Lịch sử ghi chép bên dưới ↓</a>
@@ -456,7 +483,7 @@
 
             <!-- Biểu đồ Xu hướng 12 Tháng -->
             <div class="soft-card p-5 sm:p-6">
-                <div class="mb-4">
+                <div class="mb-3">
                     <h3 class="font-heading font-bold text-base sm:text-lg text-slate-900">Biểu đồ Xu hướng Thu - Chi - Tích lũy 12 Tháng</h3>
                     <p class="text-xs text-slate-500 mt-0.5">So sánh dòng tiền thu vào, chi ra và tích lũy ròng qua 12 tháng liên tiếp</p>
                 </div>
@@ -468,22 +495,22 @@
             <!-- Chất lượng khoản chi & Nhật ký bài học cuối tháng -->
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
                 <div class="soft-card p-5 sm:p-6 space-y-4">
-                    <div class="flex items-center justify-between">
+                    <div class="flex items-center justify-between gap-2">
                         <div>
                             <h3 class="font-heading font-bold text-base text-slate-900">Đánh giá Chất lượng Chi tiêu</h3>
-                            <p class="text-xs text-slate-500 mt-0.5">Tách bạch khoản đáng tiền và khoản tiêu bốc đồng</p>
+                            <p class="text-xs text-slate-500 mt-0.5">Chạm vào từng dòng để lọc danh sách chi tiết bên dưới</p>
                         </div>
-                        <span id="monthly-work-hours-summary" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">Chưa cài lương/giờ</span>
+                        <span id="monthly-work-hours-summary" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 shrink-0">Chưa cài lương/giờ</span>
                     </div>
                     <div id="quality-spending-summary" class="space-y-2.5"></div>
                 </div>
 
                 <div class="soft-card p-5 sm:p-6 space-y-3">
-                    <div class="flex items-center justify-between">
-                        <h3 id="journal-month-title" class="font-heading font-bold text-base text-slate-900">Nhật ký Tài chính & Bài học Tháng</h3>
-                        <button type="button" onclick="saveMonthlyJournal()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">Lưu ghi chú</button>
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 id="journal-month-title" class="font-heading font-bold text-base text-slate-900">Nhật ký Tài chính & Bài học</h3>
+                        <button type="button" onclick="saveMonthlyJournal()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">Lưu ghi chú</button>
                     </div>
-                    <textarea id="monthly-journal-input" rows="3" placeholder="Ghi lại bối cảnh chi tiêu tháng này (VD: Phát sinh tiệc cưới, sửa xe, tháng sau cần giảm ăn ngoài...)" class="w-full p-3 rounded-2xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:border-emerald-500"></textarea>
+                    <textarea id="monthly-journal-input" rows="4" placeholder="Ghi lại bối cảnh chi tiêu tháng này (VD: Phát sinh tiệc cưới, sửa xe, tháng sau cần giảm ăn ngoài...)" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white text-xs sm:text-sm focus:outline-none focus:border-emerald-500"></textarea>
                 </div>
             </div>
 
@@ -523,7 +550,7 @@
                         <h3 class="font-heading font-bold text-lg text-slate-900">Liên kết Google Sheets Tích Sản (2 Chiều)</h3>
                         <p class="text-xs text-slate-500 mt-0.5">Tự động đồng bộ Giao dịch, Hũ mục tiêu, Tên ví & Hạng mục giữa điện thoại và máy tính</p>
                     </div>
-                    <span id="connection-status-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-700">Đã kết nối Google Sheets</span>
+                    <span id="connection-status-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-600">Chưa kết nối</span>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -532,8 +559,8 @@
                         <input type="url" id="setting-webhook-url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:border-emerald-500">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">2. Mã PIN phiên hiện tại</label>
-                        <input type="password" id="setting-webhook-token" placeholder="****" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:border-emerald-500">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">2. Mã PIN bảo mật</label>
+                        <input type="password" id="setting-webhook-token" placeholder="PIN hiện tại" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:border-emerald-500">
                     </div>
                     <div class="md:col-span-3">
                         <label class="block text-xs font-semibold text-slate-700 mb-1">3. Vùng ô bảng Tổng Quan Danh Mục cần hiển thị</label>
@@ -549,7 +576,19 @@
                 </div>
             </div>
 
-            <!-- Quản lý Hạng mục Thu / Chi (Cây Cha - Con chuẩn Misa) -->
+            <!-- Cài đặt Lương theo giờ (Quy đổi giờ công) -->
+            <div class="soft-card p-5 sm:p-6 space-y-3">
+                <div>
+                    <h3 class="font-heading font-bold text-base text-slate-900">Quy đổi Chi tiêu sang Giờ công lao động</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Nhập mức thu nhập trung bình mỗi giờ để app tự nhắc mỗi khoản chi tương đương bao nhiêu giờ làm việc</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <input type="text" id="setting-hourly-wage" inputmode="numeric" oninput="formatCurrencyInput(this)" placeholder="VD: 100.000" class="w-48 px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold">
+                    <button type="button" onclick="saveHourlyWageSetting()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">Lưu lương/giờ</button>
+                </div>
+            </div>
+
+            <!-- Quản lý Hạng mục Thu / Chi -->
             <div class="soft-card p-5 sm:p-6 space-y-4">
                 <div>
                     <h3 class="font-heading font-bold text-lg text-slate-900">Quản lý Hạng mục Thu / Chi (Cây Cha - Con)</h3>
@@ -581,36 +620,26 @@
             <!-- Đổi Mã PIN & Sao lưu JSON -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div class="soft-card p-5 sm:p-6 space-y-3">
-                    <h3 class="font-heading font-bold text-base text-slate-900">Mức Thu Nhập / Giờ Công Lao Động</h3>
-                    <p class="text-xs text-slate-500">Dùng để quy đổi tự động mỗi khoản chi xem tốn bao nhiêu giờ đi làm của bạn</p>
-                    <div class="flex items-center gap-2">
-                        <input type="text" id="setting-hourly-wage" inputmode="numeric" oninput="formatCurrencyInput(this)" placeholder="VD: 100.000" class="w-44 px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold text-right">
-                        <span class="text-xs font-semibold text-slate-500">₫ / giờ</span>
-                        <button type="button" onclick="saveHourlyWageSetting()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">Lưu</button>
-                    </div>
-                </div>
-
-                <div class="soft-card p-5 sm:p-6 space-y-3">
-                    <h3 class="font-heading font-bold text-base text-slate-900">Đổi Mã PIN Bảo Mật (Đồng bộ Sheet)</h3>
-                    <p class="text-xs text-slate-500">Cập nhật trực tiếp mã PIN trên Google Sheets (4–8 số), áp dụng ngay cho mọi thiết bị</p>
+                    <h3 class="font-heading font-bold text-base text-slate-900">Đổi Mã PIN Mở Khóa App (Google Sheets)</h3>
+                    <p class="text-xs text-slate-500">Hỗ trợ mã PIN từ 4 đến 8 chữ số xác thực trực tiếp trên máy chủ</p>
                     <div class="flex flex-wrap items-center gap-2">
                         <input type="password" id="old-pin-input" maxlength="8" inputmode="numeric" placeholder="PIN cũ" class="w-28 px-3 py-2.5 rounded-xl border border-slate-200 text-sm tracking-widest text-center font-bold">
                         <input type="password" id="new-pin-input" maxlength="8" inputmode="numeric" placeholder="PIN mới (4-8 số)" class="w-36 px-3 py-2.5 rounded-xl border border-slate-200 text-sm tracking-widest text-center font-bold">
-                        <button type="button" id="change-pin-btn" onclick="changeAppPin()" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">Lưu PIN mới</button>
+                        <button type="button" id="change-pin-btn" onclick="changeAppPin()" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">Đổi PIN</button>
                     </div>
                 </div>
 
                 <div class="soft-card p-5 sm:p-6 space-y-3">
-                    <h3 class="font-heading font-bold text-base text-slate-900">Sao lưu & Xuất báo cáo Excel / JSON</h3>
-                    <p class="text-xs text-slate-500">Xuất file CSV mở bằng Excel, sao lưu JSON hoặc làm mới bộ nhớ thiết bị</p>
+                    <h3 class="font-heading font-bold text-base text-slate-900">Sao lưu & Dữ liệu Thiết Bị</h3>
+                    <p class="text-xs text-slate-500">Xuất báo cáo Excel (CSV), sao lưu JSON dự phòng hoặc xóa trắng thiết bị này</p>
                     <div class="flex flex-wrap items-center gap-2">
                         <button type="button" onclick="exportTransactionsCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold transition">Xuất Excel (CSV)</button>
-                        <button type="button" onclick="exportBackupJSON()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">Sao lưu JSON</button>
+                        <button type="button" onclick="exportBackupJSON()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">Xuất file JSON</button>
                         <label class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition cursor-pointer">
-                            Nhập JSON
+                            Nhập file JSON
                             <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden">
                         </label>
-                        <button type="button" onclick="clearAllDataCompletely()" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition">Xóa trắng máy này</button>
+                        <button type="button" onclick="clearAllDataCompletely()" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition">Xóa trắng dữ liệu</button>
                     </div>
                 </div>
             </div>
@@ -1391,6 +1420,8 @@
         let pinBuffer = '';
         let isVerifyingPin = false;
         let expenseChartInstance = null;
+        let worthChartInstance = null;
+        let impulseChartInstance = null;
         let trend12ChartInstance = null;
         let expandedCategoryIds = { cat_food: true };
         let currentDebtTab = 'lend';
@@ -1470,7 +1501,7 @@
             reader.onload = (e) => {
                 const img = new Image();
                 img.onload = () => {
-                    const maxDim = 420;
+                    const maxDim = 260;
                     let w = img.width;
                     let h = img.height;
                     if (w > maxDim || h > maxDim) {
@@ -1489,7 +1520,7 @@
                     ctx.fillStyle = '#FFFFFF';
                     ctx.fillRect(0, 0, w, h);
                     ctx.drawImage(img, 0, 0, w, h);
-                    pendingCustomQrDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+                    pendingCustomQrDataUrl = canvas.toDataURL('image/jpeg', 0.65);
                     const prev = document.getElementById('drip-custom-qr-preview');
                     prev.src = pendingCustomQrDataUrl;
                     prev.classList.remove('hidden');
@@ -2207,6 +2238,29 @@
 
             renderExpenseDonut(monthExpenses, totalExp);
 
+            const worthExpenses = monthExpenses.filter(t => t.quality !== 'impulse');
+            const impulseExpenses = monthExpenses.filter(t => t.quality === 'impulse');
+            const worthTotal = worthExpenses.reduce((s, t) => s + (Number(t.amount) || 0), 0);
+            const impulseTotal = impulseExpenses.reduce((s, t) => s + (Number(t.amount) || 0), 0);
+
+            const worthPctBadge = document.getElementById('worth-pct-badge');
+            const impulsePctBadge = document.getElementById('impulse-pct-badge');
+            if (worthPctBadge) worthPctBadge.textContent = totalExp > 0 ? `${Math.round((worthTotal / totalExp) * 100)}% tổng chi` : '0% tổng chi';
+            if (impulsePctBadge) impulsePctBadge.textContent = totalExp > 0 ? `${Math.round((impulseTotal / totalExp) * 100)}% tổng chi` : '0% tổng chi';
+
+            worthChartInstance = renderCategoryDonutGeneric(
+                worthExpenses, worthTotal,
+                'worthDonutChart', 'worth-chart-empty-state', 'worth-chart-center-label', 'worth-chart-center-amount', 'worth-chart-legend-list',
+                worthChartInstance,
+                ['#10B981', '#0EA5E9', '#0D9488', '#6366F1', '#14B8A6', '#3B82F6', '#84CC16', '#06B6D4']
+            );
+            impulseChartInstance = renderCategoryDonutGeneric(
+                impulseExpenses, impulseTotal,
+                'impulseDonutChart', 'impulse-chart-empty-state', 'impulse-chart-center-label', 'impulse-chart-center-amount', 'impulse-chart-legend-list',
+                impulseChartInstance,
+                ['#F59E0B', '#F97316', '#EC4899', '#8B5CF6', '#EF4444', '#A855F7', '#F43F5E', '#D97706']
+            );
+
             const recentList = document.getElementById('recent-transactions-list');
             const sortedRecent = [...monthTxs].sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 6);
             if (sortedRecent.length === 0) {
@@ -2291,38 +2345,45 @@
         }
 
         function renderExpenseDonut(monthExpenses, totalExp) {
-            const canvas = document.getElementById('expenseDonutChart');
-            const emptyState = document.getElementById('chart-empty-state');
-            const centerLabel = document.getElementById('chart-center-label');
-            const centerAmount = document.getElementById('chart-center-amount');
-            const legendList = document.getElementById('chart-legend-list');
+            expenseChartInstance = renderCategoryDonutGeneric(
+                monthExpenses, totalExp,
+                'expenseDonutChart', 'chart-empty-state', 'chart-center-label', 'chart-center-amount', 'chart-legend-list',
+                expenseChartInstance,
+                [
+                    '#F97316', '#0EA5E9', '#8B5CF6', '#EC4899', '#10B981',
+                    '#F59E0B', '#6366F1', '#14B8A6', '#EF4444', '#84CC16',
+                    '#06B6D4', '#A855F7', '#F43F5E', '#3B82F6', '#D97706'
+                ]
+            );
+        }
 
-            if (expenseChartInstance) {
-                expenseChartInstance.destroy();
-                expenseChartInstance = null;
+        function renderCategoryDonutGeneric(expenses, totalAmt, canvasId, emptyId, centerLabelId, centerAmountId, legendId, prevInstance, palette) {
+            const canvas = document.getElementById(canvasId);
+            const emptyState = document.getElementById(emptyId);
+            const centerLabel = document.getElementById(centerLabelId);
+            const centerAmount = document.getElementById(centerAmountId);
+            const legendList = document.getElementById(legendId);
+            if (!canvas) return null;
+
+            if (prevInstance) {
+                prevInstance.destroy();
             }
 
-            if (monthExpenses.length === 0 || totalExp <= 0) {
+            if (expenses.length === 0 || totalAmt <= 0) {
                 canvas.classList.add('hidden');
-                centerLabel.classList.add('hidden');
-                emptyState.classList.remove('hidden');
-                legendList.innerHTML = '';
-                return;
+                if (centerLabel) centerLabel.classList.add('hidden');
+                if (emptyState) emptyState.classList.remove('hidden');
+                if (legendList) legendList.innerHTML = '';
+                return null;
             }
 
             canvas.classList.remove('hidden');
-            centerLabel.classList.remove('hidden');
-            emptyState.classList.add('hidden');
-            centerAmount.textContent = formatVND(totalExp);
+            if (centerLabel) centerLabel.classList.remove('hidden');
+            if (emptyState) emptyState.classList.add('hidden');
+            if (centerAmount) centerAmount.textContent = formatVND(totalAmt);
 
             const grouped = {};
-            const palette = [
-                '#F97316', '#0EA5E9', '#8B5CF6', '#EC4899', '#10B981',
-                '#F59E0B', '#6366F1', '#14B8A6', '#EF4444', '#84CC16',
-                '#06B6D4', '#A855F7', '#F43F5E', '#3B82F6', '#D97706'
-            ];
-
-            monthExpenses.forEach(tx => {
+            expenses.forEach(tx => {
                 const rawCat = getCategoryById(tx.categoryId, tx.categoryName, tx.categoryIcon);
                 const topCat = rawCat.parentId ? getCategoryById(rawCat.parentId) : rawCat;
                 if (!grouped[topCat.id]) grouped[topCat.id] = { cat: topCat, total: 0 };
@@ -2332,7 +2393,7 @@
             const items = Object.values(grouped).sort((a, b) => b.total - a.total);
             const colors = items.map((it, idx) => palette[idx % palette.length]);
 
-            expenseChartInstance = new Chart(canvas, {
+            const chartInstance = new Chart(canvas, {
                 type: 'doughnut',
                 data: {
                     labels: items.map(i => i.cat.name),
@@ -2351,18 +2412,22 @@
                 }
             });
 
-            legendList.innerHTML = items.map((item, idx) => {
-                const pct = Math.max(1, Math.round((item.total / totalExp) * 100));
-                return `
-                    <div class="flex items-center justify-between text-xs py-0.5">
-                        <div class="flex items-center gap-2 min-w-0">
-                            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${colors[idx]}"></span>
-                            <span class="truncate text-slate-700 font-medium">${item.cat.icon} ${item.cat.name}</span>
+            if (legendList) {
+                legendList.innerHTML = items.map((item, idx) => {
+                    const pct = Math.max(1, Math.round((item.total / totalAmt) * 100));
+                    return `
+                        <div class="flex items-center justify-between text-xs py-0.5">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${colors[idx]}"></span>
+                                <span class="truncate text-slate-700 font-medium">${item.cat.icon} ${item.cat.name}</span>
+                            </div>
+                            <div class="shrink-0 font-bold text-slate-900 ml-2">${formatVND(item.total)} <span class="text-slate-400 font-normal ml-1">${pct}%</span></div>
                         </div>
-                        <div class="shrink-0 font-bold text-slate-900 ml-2">${formatVND(item.total)} <span class="text-slate-400 font-normal ml-1">${pct}%</span></div>
-                    </div>
-                `;
-            }).join('');
+                    `;
+                }).join('');
+            }
+
+            return chartInstance;
         }
 
         // ==================== QUỸ NHỎ GIỌT & ĐIỂM DANH TIẾT KIỆM HẰNG NGÀY ====================
