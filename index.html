@@ -864,7 +864,7 @@
                     <input type="text" id="new-wallet-name" required placeholder="Tên ví (VD: Techcombank)" class="col-span-3 px-3 py-2 rounded-xl border border-slate-200 text-sm">
                 </div>
                 <div class="flex gap-2">
-                    <input type="text" id="new-wallet-init" inputmode="numeric" oninput="formatCurrencyInput(this)" placeholder="Số dư ban đầu (VD: 5.000.000)" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                    <input type="text" id="new-wallet-init" inputmode="text" oninput="formatCurrencyInput(this, true)" placeholder="Số dư ban đầu (VD: 5.000.000 hoặc -2.000.000)" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-sm">
                     <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Thêm ví</button>
                 </div>
             </form>
@@ -1776,13 +1776,22 @@
             return includeWeekday ? `${weekdays[dateObj.getDay()]}, ${dd}/${mm}/${y}` : `${dd}/${mm}/${y}`;
         }
 
-        function formatCurrencyInput(input) {
-            const raw = input.value.replace(/[^\d]/g, '');
-            input.value = raw ? Number(raw).toLocaleString('vi-VN') : '';
+        function formatCurrencyInput(input, allowNegative = false) {
+            let val = String(input.value || '');
+            const isNeg = allowNegative && val.trim().startsWith('-');
+            const raw = val.replace(/[^\d]/g, '');
+            if (!raw) {
+                input.value = isNeg ? '-' : '';
+                return;
+            }
+            input.value = (isNeg ? '-' : '') + Number(raw).toLocaleString('vi-VN');
         }
 
         function parseCurrencyInput(val) {
-            return Number(String(val || '').replace(/[^\d]/g, '')) || 0;
+            const s = String(val || '').trim();
+            const isNeg = s.startsWith('-');
+            const num = Number(s.replace(/[^\d]/g, '')) || 0;
+            return isNeg ? -num : num;
         }
 
         function showToast(msg, type = 'success') {
@@ -3985,7 +3994,11 @@
             const modal = document.getElementById('wallet-modal');
             const list = document.getElementById('wallet-manager-list');
             if (!modal || !list) return;
-            list.innerHTML = state.wallets.map(w => `
+            const balances = calculateGlobalBalances();
+            list.innerHTML = state.wallets.map(w => {
+                const curBal = Number(balances[w.id] || 0);
+                const initBal = Number(w.initialBalance || 0);
+                return `
                 <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col gap-2">
                     <div class="flex items-center gap-2">
                         <input type="text" value="${w.icon || '💳'}" maxlength="4" onchange="updateWalletField('${w.id}', 'icon', this.value)" class="w-11 px-2 py-1.5 rounded-xl border border-slate-200 bg-white text-center text-sm">
@@ -3993,12 +4006,31 @@
                         ${state.wallets.length > 1 ? `<button type="button" onclick="deleteWallet('${w.id}')" class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold">✕</button>` : ''}
                     </div>
                     <div class="flex items-center justify-between gap-2 text-xs">
-                        <span class="text-slate-500 font-medium">Số dư đầu kỳ:</span>
-                        <input type="text" inputmode="numeric" value="${Number(w.initialBalance || 0).toLocaleString('vi-VN')}" oninput="formatCurrencyInput(this)" onchange="updateWalletField('${w.id}', 'initialBalance', parseCurrencyInput(this.value))" class="w-36 px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-right font-bold">
+                        <span class="text-slate-700 font-semibold">Số dư hiện tại (gõ thẳng để chốt):</span>
+                        <input type="text" inputmode="text" value="${curBal.toLocaleString('vi-VN')}" oninput="formatCurrencyInput(this, true)" onchange="adjustWalletCurrentBalance('${w.id}', parseCurrencyInput(this.value))" class="w-36 px-3 py-1.5 rounded-xl border border-emerald-300 bg-emerald-50/40 text-right font-bold ${curBal < 0 ? 'text-rose-600' : 'text-emerald-700'}">
+                    </div>
+                    <div class="flex items-center justify-between gap-2 text-xs">
+                        <span class="text-slate-500 font-medium">Số dư đầu kỳ (tự tính hoặc sửa):</span>
+                        <input type="text" inputmode="text" value="${initBal.toLocaleString('vi-VN')}" oninput="formatCurrencyInput(this, true)" onchange="updateWalletField('${w.id}', 'initialBalance', parseCurrencyInput(this.value))" class="w-36 px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-right font-bold ${initBal < 0 ? 'text-rose-600' : 'text-slate-700'}">
                     </div>
                 </div>
-            `).join('');
+                `;
+            }).join('');
             modal.classList.remove('hidden');
+        }
+
+        function adjustWalletCurrentBalance(id, targetCurrentBal) {
+            const w = state.wallets.find(x => x.id === id);
+            if (!w) return;
+            const balances = calculateGlobalBalances();
+            const currentCalculated = Number(balances[id] || 0);
+            const delta = targetCurrentBal - currentCalculated;
+            w.initialBalance = Number(w.initialBalance || 0) + delta;
+            saveState();
+            openWalletManagerModal();
+            refreshAllViews();
+            syncAppConfigToSheets(false);
+            showToast(`Đã cập nhật số dư ${w.name} thành ${formatVND(targetCurrentBal)}!`);
         }
 
         function closeWalletManagerModal() {
